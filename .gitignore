@@ -1,0 +1,7 @@
+# Mensajes de los formularios (datos personales)
+storage/*
+!storage/.htaccess
+# Material original y respaldos
+recursos/
+*.zip
+.claude/

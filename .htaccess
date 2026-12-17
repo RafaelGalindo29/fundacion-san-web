@@ -1,0 +1,43 @@
+Options -Indexes
+AddDefaultCharset UTF-8
+
+# No publicar carpetas internas
+RedirectMatch 404 ^/(includes|storage|recursos)(/|$)
+RedirectMatch 404 ^/router\.php$
+
+# Archivos para buscadores y asistentes de IA (se generan con la dirección real del sitio)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Una sola dirección oficial: https://fundacionsan.com (www y http redirigen aquí)
+    RewriteCond %{HTTP_HOST} ^www\.fundacionsan\.com$ [NC,OR]
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP_HOST} ^(www\.)?fundacionsan\.com$ [NC]
+    RewriteRule ^ https://fundacionsan.com%{REQUEST_URI} [R=301,L]
+
+    RewriteRule ^robots\.txt$ robots.php [L]
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+    RewriteRule ^llms\.txt$ llms.php [L]
+
+    # URLs limpias: /index.php → /  y  /quienes-somos.php → /quienes-somos (301, solo GET para no romper formularios)
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php[\s?] [NC]
+    RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L,NC]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+([^\s?]+)\.php[\s?] [NC]
+    RewriteRule ^ /%1 [R=301,L,NE]
+
+    # Por dentro, /quienes-somos sirve quienes-somos.php
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+    RewriteRule ^([^.]+?)/?$ $1.php [L]
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
